@@ -194,6 +194,56 @@ def cycleRunStem {p : Program} :
           cycleRunStem fuel (memoryIntake s hs h stem) (by exact ⟨rfl, rfl⟩)
             (store stem (residueOf s hs h))
 
+theorem cycleRunStem_running {p : Program} (n : Nat)
+    (s : BreathState p) (hs : AtB3 s) (stem : Stem p) (core : HState)
+    (h : hstep p s.chamber.core = some core) :
+    cycleRunStem (n + 1) s hs stem =
+      cycleRunStem n (runningState s core) (by exact ⟨rfl, rfl⟩) stem := by
+  simp only [cycleRunStem]
+  split <;> simp_all
+
+theorem cycleRunStem_halted {p : Program} (n : Nat)
+    (s : BreathState p) (hs : AtB3 s) (stem : Stem p)
+    (h : hstep p s.chamber.core = none) :
+    cycleRunStem (n + 1) s hs stem =
+      cycleRunStem n (memoryIntake s hs h stem) (by exact ⟨rfl, rfl⟩)
+        (store stem (residueOf s hs h)) := by
+  simp only [cycleRunStem]
+  split <;> simp_all
+
+/-- Any witnessed finite native run ending at `terminal` produces exactly one
+new halt packet, and the immediately following B3 core reads its two heights.
+This says nothing about an input for which no halted run is witnessed. -/
+theorem witnessed_run_halts_and_passes_forward {p : Program} (n : Nat)
+    (s : BreathState p) (hs : AtB3 s) (stem : Stem p) (terminal : HState)
+    (hprefix : hrun p n s.chamber.core = some terminal)
+    (hhalt : hstep p terminal = none) :
+    ∃ packet : HaltResidue p,
+      (cycleRunStem (n + 1) s hs stem).2.history = packet :: stem.history ∧
+      packet.terminal = terminal ∧
+      packet.seed.bodyA = terminal.bodyA.height ∧
+      packet.seed.bodyB = terminal.bodyB.height ∧
+      (cycleRunStem (n + 1) s hs stem).1.chamber.core = seedStart p packet.seed ∧
+      AtB3 (cycleRunStem (n + 1) s hs stem).1 := by
+  induction n generalizing s stem with
+  | zero =>
+      have ht : s.chamber.core = terminal := by simpa [hrun] using hprefix
+      subst terminal
+      rw [cycleRunStem_halted 0 s hs stem hhalt]
+      refine ⟨residueOf s hs hhalt, ?_, rfl, rfl, rfl, rfl, ?_⟩
+      · rfl
+      · exact ⟨rfl, rfl⟩
+  | succ n ih =>
+      cases hstep_eq : hstep p s.chamber.core with
+      | none => simp [hrun, hstep_eq] at hprefix
+      | some core =>
+          have hp : hrun p n core = some terminal := by
+            simpa [hrun, hstep_eq] using hprefix
+          have hnext := ih (runningState s core) (by exact ⟨rfl, rfl⟩)
+            stem hp
+          rw [cycleRunStem_running (n + 1) s hs stem core hstep_eq]
+          exact hnext
+
 /-! ## Finite, checkable seed-dependent example -/
 
 /-- If A is positive, decrement A and halt. If A is zero, increment B and
@@ -360,6 +410,7 @@ theorem twelve_running_ticks :
 #print axioms readStored_eq_packet
 #print axioms receipt_changes_next_output
 #print axioms six_probes_two_stored_outputs
+#print axioms witnessed_run_halts_and_passes_forward
 #print axioms loop_run_continues
 #print axioms loop_stem_is_empty_for_every_fuel
 #print axioms twelve_running_ticks
