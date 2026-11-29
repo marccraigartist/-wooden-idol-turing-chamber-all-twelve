@@ -34,10 +34,13 @@ local geometry follows the MAX3 axis/anchor pattern but does not import the
 full MAX3 physical site and contact graph. No physical K-energy quantity is
 defined.
 
-There is a proved obstruction for this active step at fixed fuel 1:
+There is a proved obstruction for this **whole-unit** step at fixed fuel 1:
 `active_B10_collision` gives two different sphere states with the same
-`nextUnitTotal 1` successor, whereas canonical B10 requires injectivity.
-Thus that total step **cannot** receive the existing all-twelve certificate.
+`nextUnitTotal 1` successor, whereas the existing canonical B10 requires
+injectivity of its single global `System.step`. Thus that total step **cannot**
+receive the existing all-twelve certificate. The collision happens during an
+active native transition; it does **not** decide whether a separate B10
+operation on an already released B9 result is injective.
 The separate `WoodenIdolTuringActiveRedControls.lean` proves that a strictly growing
 finite log prevents an inhabited backward-stable B3 source, and that a
 halted episode can seed a nonhalting one. These are controls for a future
@@ -47,6 +50,30 @@ redesign, not objections to the finished/paused handoff result.
 a reversible, integer-indexed tape with an inverse step, a backward-stable
 immutable anchor, and the first two cells linked to native counter steps.
 It is a probe, not a B1–B12 certificate or the completed sphere machine.
+
+## B9 result to B10 possibility
+
+`WoodenIdolTuringPostReleaseB10.lean` models the OUTSIDE/OUTSIDE interval as
+separate stages. Only a `finished` native window emits a B9 result; Lean
+recovers a finite halt witness for every result emitted by that window.
+The B10 operation acts on that **released result**, preserving its two-body
+receipts and provenance. It is injective on the result carrier, preserves
+already available choices, and makes a new choice available each turn.
+At any finite turn there are finitely many exposed choices; across arbitrarily
+many turns their number is unbounded. Choice zero carries the exact A/X
+output into the existing B14 read and B12 next-unit intake. The typed
+`B9Packet → B10Packet → B11Packet` path requires evidence that the finite
+window produced its B9 packet; `typed_zero_reception_matches_next_unit`
+checks its B12 choice-zero reception against the active next unit. B11 accepts
+the witnessed halt of the **current** run; it does not predict the next run's halt.
+
+The optional nonzero candidate rule (`B.height + choice`) is an explicit
+design choice for a possible new input, not a consequence of the native
+machine or a physical K-energy law. These are local phase-indexed theorems,
+not the old `canonicalB10` predicate for a single global step, nor an
+all-twelve certificate for the live sphere. The OUTSIDE/OUTSIDE label is the
+intended SFVFS interpretation of these stages; the quadrant geometry itself
+is not proved by this module.
 
 ## Recheck
 
@@ -59,5 +86,6 @@ lake update
 lake exe cache get
 lake build TuringChamber_Coupled_AllTwelve
 lake build WoodenIdolTuringThreeAxisAnchors \
-  WoodenIdolTuringActiveRedControls WoodenIdolTuringReversibleTapeProbe
+  WoodenIdolTuringActiveRedControls WoodenIdolTuringReversibleTapeProbe \
+  WoodenIdolTuringPostReleaseB10
 ```

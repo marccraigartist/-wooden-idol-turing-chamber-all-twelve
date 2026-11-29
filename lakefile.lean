@@ -127,6 +127,7 @@ lean_lib TuringChamber where
     `WoodenIdolTuringThreeAxisAnchors,
     `WoodenIdolTuringActiveRedControls,
     `WoodenIdolTuringReversibleTapeProbe,
+    `WoodenIdolTuringPostReleaseB10,
     `TuringChamber_ForgetfulViewContract,
     `TuringChamber_B2NativeRecurrence,
     `TuringChamber_B1NativeGlobalReachability,

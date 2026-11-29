@@ -77,10 +77,18 @@ same-site B14 route is read by the next unit; a concrete three-turn trace
 returns to X with all six histories populated. This is a local geometric
 and operational model, not the full MAX3 physical site construction.
 
-The fixed-fuel-one total unit step has a Lean-proved B10 collision, so the
-existing canonical B1–B12 theorem cannot be attached to that step. The proof
-record also contains red controls and a reversible tape probe for a future
-active-step redesign.
+The fixed-fuel-one total unit step has a Lean-proved collision, so the
+existing canonical B1–B12 theorem cannot be attached to that whole-unit
+step. The collision does not address B10 **after** a genuine B9 release.
+The [post-release result proof](WoodenIdolTuringPostReleaseB10.lean) separates
+those stages: a witnessed result reaches B9; B10 preserves it while opening
+one new candidate input per turn; B11 accepts the witnessed current halt;
+and B12 choice zero installs the exact carried output in the next unit.
+There is no bound on the number of candidates exposed over successive B10
+turns, though each finite stage exposes finitely many. This phase-indexed
+result is not the existing global canonical B10 or an all-twelve certificate
+for the live sphere. The proof record also contains red controls and a
+reversible tape probe for a possible active-step redesign.
 
 ## Formal scope
 

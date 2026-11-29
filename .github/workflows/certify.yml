@@ -43,14 +43,15 @@ jobs:
           : > certificate.log
           LEAN_NUM_THREADS=1 lake build TuringChamber_Coupled_AllTwelve 2>&1 | tee certificate.log
 
-      - name: Check live and three-axis handoff tests
+      - name: Check live, three-axis and post-release tests
         working-directory: B5Foundation
         shell: bash
         run: |
           set -euo pipefail
           LEAN_NUM_THREADS=1 lake build WoodenIdolTuringThreeAxisAnchors \
             WoodenIdolTuringActiveRedControls \
-            WoodenIdolTuringReversibleTapeProbe 2>&1 | tee live-tick.log
+            WoodenIdolTuringReversibleTapeProbe \
+            WoodenIdolTuringPostReleaseB10 2>&1 | tee live-tick.log
 
       - name: Reject placeholders or Lean errors
         working-directory: B5Foundation
