@@ -43,13 +43,14 @@ jobs:
           : > certificate.log
           LEAN_NUM_THREADS=1 lake build TuringChamber_Coupled_AllTwelve 2>&1 | tee certificate.log
 
-      - name: Check live Turing handoff experiment
+      - name: Check live and three-axis handoff tests
         working-directory: B5Foundation
         shell: bash
         run: |
           set -euo pipefail
-          lake build WoodenIdolTuringBridgeB12
-          LEAN_NUM_THREADS=1 lake env lean ../WoodenIdolTuringLiveTick.lean 2>&1 | tee live-tick.log
+          LEAN_NUM_THREADS=1 lake build WoodenIdolTuringThreeAxisAnchors \
+            WoodenIdolTuringActiveRedControls \
+            WoodenIdolTuringReversibleTapeProbe 2>&1 | tee live-tick.log
 
       - name: Reject placeholders or Lean errors
         working-directory: B5Foundation
@@ -57,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           if grep -n -E 'error:|failed to synthesize|sorryAx|declaration uses `sorry`' certificate.log live-tick.log; then
-            echo "Turing Chamber certificate or live handoff failed validation."
+            echo "Turing Chamber certificate or three-axis handoff failed validation."
             exit 1
           fi
 

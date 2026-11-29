@@ -67,6 +67,21 @@ does not execute the stored program. The extension has no new all-twelve
 certificate. Its local history is a B13-like experiment; it has not been
 identified with MAX1 B13 or proved to implement MAX3 B14 or a K transfer.
 
+## Three-axis continuation test
+
+The [live three-axis proof record](THREE_AXIS_LIVE_TEST.md) extends the
+operational test to one unit with X/Y/Z axes and six separate A/X exterior
+histories. A finite window either witnesses a halt and starts a new run from
+its recorded output, or passes the exact paused core to the next axis. The
+same-site B14 route is read by the next unit; a concrete three-turn trace
+returns to X with all six histories populated. This is a local geometric
+and operational model, not the full MAX3 physical site construction.
+
+The fixed-fuel-one total unit step has a Lean-proved B10 collision, so the
+existing canonical B1–B12 theorem cannot be attached to that step. The proof
+record also contains red controls and a reversible tape probe for a future
+active-step redesign.
+
 ## Formal scope
 
 B5 is supplied by an explicitly attached arithmetic proof sector. The construction does not claim that the Chamber dynamics themselves derive Gödel II. The certificate makes no claim about the Riemann Hypothesis, P versus NP, consciousness, or physical law.
