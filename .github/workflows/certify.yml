@@ -43,13 +43,21 @@ jobs:
           : > certificate.log
           LEAN_NUM_THREADS=1 lake build TuringChamber_Coupled_AllTwelve 2>&1 | tee certificate.log
 
+      - name: Check live Turing handoff experiment
+        working-directory: B5Foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build WoodenIdolTuringBridgeB12
+          LEAN_NUM_THREADS=1 lake env lean ../WoodenIdolTuringLiveTick.lean 2>&1 | tee live-tick.log
+
       - name: Reject placeholders or Lean errors
         working-directory: B5Foundation
         shell: bash
         run: |
           set -euo pipefail
-          if grep -n -E 'error:|failed to synthesize|sorryAx|declaration uses `sorry`' certificate.log; then
-            echo "Turing Chamber all-twelve certificate failed validation."
+          if grep -n -E 'error:|failed to synthesize|sorryAx|declaration uses `sorry`' certificate.log live-tick.log; then
+            echo "Turing Chamber certificate or live handoff failed validation."
             exit 1
           fi
 
@@ -58,4 +66,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: turing-chamber-all-twelve-certificate
-          path: B5Foundation/certificate.log
+          path: |
+            B5Foundation/certificate.log
+            B5Foundation/live-tick.log
