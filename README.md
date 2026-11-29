@@ -38,6 +38,35 @@ lake build TuringChamber_Coupled_AllTwelve
 
 The GitHub Actions certification rejects Lean errors, `sorryAx`, and declarations using `sorry`.
 
+## Live halt and handoff experiment
+
+`WoodenIdolTuringLiveTick.lean` is a separate operational extension of the
+two-body bridge. At B3 it executes the native program one instruction per tick.
+A running instruction leaves a resumable checkpoint. A halt keeps the final
+core, moves through B6 completion, B9 release and B12 reception, and starts a
+new run of the **same program** from the released A/B counter heights.
+
+`cycleRunStem` records each witnessed halted output in a small history and
+reads the newest record for the next intake. Its concrete six-tick example
+completes two turns: B begins at 0, the first halt releases B=1, and the next
+halt releases B=2. A no-receipt control yields B=1 instead of B=2. A separate
+loop example stays at B3 at every finite step; finite fuel never counts as a
+proof that an arbitrary program will not halt.
+
+To check the extension locally after installing the pinned dependencies:
+
+```bash
+cd B5Foundation
+lake build WoodenIdolTuringBridgeB12
+lake env lean ../WoodenIdolTuringLiveTick.lean
+```
+
+This establishes a live B3→B6→B9→B12→B3 operational slice. The existing
+all-twelve theorem applies to its original coupled `finalSystem`, whose step
+does not execute the stored program. The extension has no new all-twelve
+certificate. Its local history is a B13-like experiment; it has not been
+identified with MAX1 B13 or proved to implement MAX3 B14 or a K transfer.
+
 ## Formal scope
 
 B5 is supplied by an explicitly attached arithmetic proof sector. The construction does not claim that the Chamber dynamics themselves derive Gödel II. The certificate makes no claim about the Riemann Hypothesis, P versus NP, consciousness, or physical law.
