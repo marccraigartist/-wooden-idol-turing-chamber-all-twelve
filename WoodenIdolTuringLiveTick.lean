@@ -311,12 +311,41 @@ theorem loop_run_continues (h : HState) (hpc : h.pc = 0) (n : Nat) :
       obtain ⟨final, hrun', hpc''⟩ := ih core hpc'
       exact ⟨final, by simp [hrun, hstep, hrun'], hpc''⟩
 
+/-- Every finite probe of this known loop stays at B3 and leaves the stem
+unchanged: the combined driver does not manufacture a halt receipt. -/
+theorem loop_cycle_no_receipt (fuel : Nat)
+    (s : BreathState loopProgram) (hs : AtB3 s)
+    (hpc : s.chamber.core.pc = 0) (stem : Stem loopProgram) :
+    (cycleRunStem fuel s hs stem).2.history = stem.history ∧
+      AtB3 (cycleRunStem fuel s hs stem).1 ∧
+      (cycleRunStem fuel s hs stem).1.chamber.core.pc = 0 := by
+  induction fuel generalizing s stem with
+  | zero => exact ⟨rfl, hs, hpc⟩
+  | succ n ih =>
+      obtain ⟨core, hstep_eq, hcore⟩ := loop_step s.chamber.core hpc
+      have hnext := ih (runningState s core) (by exact ⟨rfl, rfl⟩)
+        hcore stem
+      have hdriver : cycleRunStem (n + 1) s hs stem =
+          cycleRunStem n (runningState s core) (by exact ⟨rfl, rfl⟩) stem := by
+        simp only [cycleRunStem]
+        split <;> simp_all
+      rw [hdriver]
+      exact hnext
+
 def loopSeed : LinkedSeed := ⟨7, 0, 0⟩
 
 def loopAtB3 : BreathState loopProgram :=
   intakeState
     (breathAt loopProgram (seedStart loopProgram loopSeed) B12 .outward loopSeed)
     loopSeed
+
+theorem loop_stem_is_empty_for_every_fuel (fuel : Nat) :
+    let result := cycleRunStem fuel loopAtB3 (by exact ⟨rfl, rfl⟩)
+      (emptyStem loopProgram)
+    result.2.history = [] ∧ AtB3 result.1 := by
+  have h := loop_cycle_no_receipt fuel loopAtB3 (by exact ⟨rfl, rfl⟩)
+    (by rfl) (emptyStem loopProgram)
+  exact ⟨h.1, h.2.1⟩
 
 theorem twelve_running_ticks :
     (cycleRun 12 loopAtB3 (by exact ⟨rfl, rfl⟩)).chamber.frame.station = B3 ∧
@@ -332,6 +361,7 @@ theorem twelve_running_ticks :
 #print axioms receipt_changes_next_output
 #print axioms six_probes_two_stored_outputs
 #print axioms loop_run_continues
+#print axioms loop_stem_is_empty_for_every_fuel
 #print axioms twelve_running_ticks
 
 end WoodenIdolTuringLiveTick
