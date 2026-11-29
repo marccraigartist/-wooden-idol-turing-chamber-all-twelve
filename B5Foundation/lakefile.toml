@@ -14,3 +14,6 @@ name = "TuringChamber_B5FoundationAdapter"
 
 [[lean_lib]]
 name = "TuringChamber_Coupled_AllTwelve"
+
+[[lean_lib]]
+name = "WoodenIdolNativeB5Conditional"
