@@ -12,3 +12,6 @@ name = "B5FoundationArithmetic"
 
 [[lean_lib]]
 name = "B5ProofCodeChecker"
+
+[[lean_lib]]
+name = "B5ProofSearchCode"
