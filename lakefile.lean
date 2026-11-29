@@ -122,6 +122,7 @@ lean_lib TuringChamber where
     `WoodenIdolTuringBridgePhase2C,
     `WoodenIdolTuringBridgeB12,
     `WoodenIdolTuringBridgeCanonicalB12,
+    `WoodenIdolCrossProgramHandoff,
     `WoodenIdolNativeLaneWitness,
     `WoodenIdolNativeSearchContract,
     `TuringChamber_ForgetfulViewContract,
