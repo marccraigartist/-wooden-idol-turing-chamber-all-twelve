@@ -9,3 +9,9 @@ rev = "e72cfe981aa65166f37fa4e2584f4806bc48d72f"
 
 [[lean_lib]]
 name = "B5FoundationArithmetic"
+
+[[lean_lib]]
+name = "B5ProofCodeChecker"
+
+[[lean_lib]]
+name = "B5ProofSearchCode"
