@@ -158,6 +158,17 @@ private theorem hrun_succ_from_checkpoint (p : Program)
       | none => simp [hrun, h]
       | some next => simpa [hrun, h] using ih next
 
+/-- An attempted B6 completion of the *search itself* would supply a finite
+halting witness and contradict its Gödel-derived nonhalting theorem. -/
+theorem search_cannot_make_B6 {start finish : BreathState nativeSearchProblem.1}
+    (hstart : start.chamber.core = helixStart nativeSearchProblem)
+    (making : Making start finish) : False := by
+  rcases making with ⟨_, n, core, hn, hhalt, _⟩
+  apply native_search_never_halts
+  refine ⟨n + 1, ?_⟩
+  rw [hrun_succ_from_checkpoint, ← hstart, hn]
+  simpa using hhalt
+
 /-- The search counter is not a decorative clock: its successor checkpoint
 is the result of one real native instruction from its previous checkpoint. -/
 theorem search_tick_is_native_step (s : System) :
@@ -227,5 +238,6 @@ theorem scheduled_completion_and_open_search (s : System) :
 #print axioms scheduled_completion_and_open_search
 #print axioms search_performs_a_step_each_tick
 #print axioms worker_result_enters_next_B3
+#print axioms search_cannot_make_B6
 
 end WoodenIdolScheduledHandoff
