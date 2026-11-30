@@ -76,7 +76,12 @@ theorem worker_breath (w : Worker) :
 
 theorem worker_output_exact (w : Worker) :
     outputSeed (atB9 w).chamber = encodedSeed w.source w.payload := by
-  rfl
+  have honest := w.received.linked_honest
+  rw [w.linked_exact] at honest
+  have source : w.received.chamber.frame.source = w.source := by
+    exact honest.symm
+  simp [atB9, atB6, atB3, releaseBreathState,
+    completeState, intakeState, outputSeed, seedStart, encodedSeed, source]
 
 def advanceWorker (w : Worker) : Worker where
   source := w.source
