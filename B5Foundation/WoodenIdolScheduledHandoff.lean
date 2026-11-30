@@ -136,7 +136,7 @@ def tick (s : System) : System :=
   else
     ⟨s.searchFuel + 1, s.a, advanceWorker s.x, true⟩
 
-def searchCheckpoint (s : System) : Option HState :=
+noncomputable def searchCheckpoint (s : System) : Option HState :=
   hrun nativeSearchProblem.1 s.searchFuel (helixStart nativeSearchProblem)
 
 theorem search_always_has_checkpoint (s : System) :
