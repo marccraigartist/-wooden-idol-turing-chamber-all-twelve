@@ -105,6 +105,20 @@ theorem worker_advance_handoff (w : Worker) :
     worker_output_exact w, (advanceWorker w).linked_exact,
     (advanceWorker w).ready⟩
 
+/-- The released payload is actually installed at the next episode's B3,
+not merely left as an unused value at B12. The inherited encounter route
+remains honest by the `BreathState` construction. -/
+theorem worker_result_enters_next_B3 (w : Worker) :
+    DirectedIntake (advanceWorker w).received (atB3 (advanceWorker w)) ∧
+      (atB3 (advanceWorker w)).chamber.core =
+        seedStart carrier (outputSeed (atB9 w).chamber) ∧
+      (advanceWorker w).received.chamber.frame.source = w.source := by
+  have honest := (advanceWorker w).received.linked_honest
+  rw [(advanceWorker w).linked_exact] at honest
+  refine ⟨worker_intake (advanceWorker w), ?_, honest.symm⟩
+  rw [worker_output_exact]
+  rfl
+
 /-- One global tick schedules exactly one worker and one native search step.
 The finite search state is the bounded run at `searchFuel`; the proof below
 ensures that no tick ever encounters `none`. -/
@@ -211,5 +225,7 @@ theorem scheduled_completion_and_open_search (s : System) :
           ha.1, hx.1, ha.2.2.2.1, hx.2.2.2.1⟩)
 
 #print axioms scheduled_completion_and_open_search
+#print axioms search_performs_a_step_each_tick
+#print axioms worker_result_enters_next_B3
 
 end WoodenIdolScheduledHandoff
