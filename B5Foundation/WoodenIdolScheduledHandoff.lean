@@ -70,7 +70,7 @@ theorem worker_breath (w : Worker) :
   refine ⟨atB3 w, atB6 w, atB9 w, worker_intake w, ?_, ?_, ?_⟩
   · refine ⟨rfl, rfl, 0, (atB3 w).chamber.core,
       rfl, ?_, rfl⟩
-    simpa only [atB6, completeState] using worker_halts_at_B6 w
+    exact worker_halts_at_B6 w
   · exact ⟨rfl, rfl, rfl⟩
   · exact ⟨rfl, rfl, rfl⟩
 
@@ -80,8 +80,10 @@ theorem worker_output_exact (w : Worker) :
   rw [w.linked_exact] at honest
   have source : w.received.chamber.frame.source = w.source := by
     exact honest.symm
-  simp [atB9, atB6, atB3, releaseBreathState,
-    completeState, intakeState, outputSeed, seedStart, encodedSeed, source]
+  simp [atB9, atB6, atB3, releaseBreathState, release, releaseFrame,
+    completeState, intakeState, advanceState, advanceFrame,
+    outputSeed, seedStart, encodedSeed, source,
+    helixStart, liftState, counterStart]
 
 def advanceWorker (w : Worker) : Worker where
   source := w.source
@@ -130,6 +132,40 @@ theorem search_always_has_checkpoint (s : System) :
 theorem tick_search_progress (s : System) :
     (tick s).searchFuel = s.searchFuel + 1 := by
   cases h : s.nextA <;> simp [tick, h]
+
+private theorem hrun_succ_from_checkpoint (p : Program)
+    (n : Nat) (start : HState) :
+    hrun p (n + 1) start = (hrun p n start).bind (hstep p) := by
+  induction n generalizing start with
+  | zero =>
+      cases h : hstep p start <;> simp [hrun, h]
+  | succ n ih =>
+      cases h : hstep p start with
+      | none => simp [hrun, h]
+      | some next => simpa [hrun, h] using ih next
+
+/-- The search counter is not a decorative clock: its successor checkpoint
+is the result of one real native instruction from its previous checkpoint. -/
+theorem search_tick_is_native_step (s : System) :
+    searchCheckpoint (tick s) =
+      (searchCheckpoint s).bind (hstep nativeSearchProblem.1) := by
+  change hrun nativeSearchProblem.1 (tick s).searchFuel
+      (helixStart nativeSearchProblem) =
+    (hrun nativeSearchProblem.1 s.searchFuel
+      (helixStart nativeSearchProblem)).bind (hstep nativeSearchProblem.1)
+  rw [tick_search_progress]
+  exact hrun_succ_from_checkpoint _ _ _
+
+theorem search_performs_a_step_each_tick (s : System) :
+    ∃ before after,
+      searchCheckpoint s = some before ∧
+      hstep nativeSearchProblem.1 before = some after ∧
+      searchCheckpoint (tick s) = some after := by
+  obtain ⟨before, hb⟩ := search_always_has_checkpoint s
+  obtain ⟨after, ha⟩ := search_always_has_checkpoint (tick s)
+  have step := search_tick_is_native_step s
+  rw [hb, ha] at step
+  exact ⟨before, after, hb, by simpa using step.symm, ha⟩
 
 theorem both_workers_advance_in_two_ticks (s : System) :
     (tick (tick s)).a.completed = s.a.completed + 1 ∧
