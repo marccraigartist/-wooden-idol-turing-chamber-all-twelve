@@ -19,4 +19,7 @@ name = "TuringChamber_Coupled_AllTwelve"
 name = "WoodenIdolNativeB5Conditional"
 
 [[lean_lib]]
+name = "WoodenIdolScheduledHandoff"
+
+[[lean_lib]]
 name = "WoodenIdolNativeB5FullBridge"

@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           : > certificate.log
-          LEAN_NUM_THREADS=1 lake build TuringChamber_Coupled_AllTwelve WoodenIdolNativeB5Conditional WoodenIdolNativeB5FullBridge 2>&1 | tee certificate.log
+          LEAN_NUM_THREADS=1 lake build TuringChamber_Coupled_AllTwelve WoodenIdolNativeB5Conditional WoodenIdolNativeB5FullBridge WoodenIdolScheduledHandoff 2>&1 | tee certificate.log
 
       - name: Reject placeholders or Lean errors
         working-directory: B5Foundation
