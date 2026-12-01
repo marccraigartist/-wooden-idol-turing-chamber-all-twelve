@@ -602,7 +602,7 @@ theorem reachable_from_dependencies (s : Sphere) (e : Event) (hb : e.pos ≤ 12)
 theorem all_finite_events_reachable (s : Sphere) (r : Nat) :
     ∀ e : Event, causalRank e = r → e.pos ≤ 12 → Reachable s e := by
   induction r using Nat.strong_induction_on with
-  | ind r ih =>
+  | h r ih =>
     intro e hr hb
     apply reachable_from_dependencies s e hb
     intro f hf
@@ -674,7 +674,7 @@ theorem fair_progress_from_dependencies (s : Sphere) (schedule : Nat → Event) 
 theorem fair_all_finite_events_progress (s : Sphere) (schedule : Nat → Event) (fair : Fair s schedule) (r : Nat) :
     ∀ e : Event, causalRank e = r → e.pos ≤ 12 → EventuallyPresent s schedule e := by
   induction r using Nat.strong_induction_on with
-  | ind r ih =>
+  | h r ih =>
     intro e hr hb
     apply fair_progress_from_dependencies s schedule fair e hb
     intro f hf
@@ -1166,7 +1166,7 @@ open SFVFSMartini.Martini2B (causalRank admissible_dependencies_precede)
 theorem all_finite_events_reachable (s : Sphere) (r : Nat) :
     ∀ e : Event, causalRank e = r → e.pos ≤ 12 → Reachable s e := by
   induction r using Nat.strong_induction_on with
-  | ind r ih =>
+  | h r ih =>
     intro e hr hb
     apply reachable_from_dependencies s e hb
     intro f hf
