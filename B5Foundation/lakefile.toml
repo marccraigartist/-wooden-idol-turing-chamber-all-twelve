@@ -23,3 +23,9 @@ name = "WoodenIdolScheduledHandoff"
 
 [[lean_lib]]
 name = "WoodenIdolNativeB5FullBridge"
+
+[[lean_lib]]
+name = "SFVFSMartiniThreeBThreeC"
+
+[[lean_lib]]
+name = "SFVFSGodelBinding"

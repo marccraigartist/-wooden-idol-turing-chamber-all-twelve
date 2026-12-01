@@ -1,0 +1,53 @@
+name: SFVFS Gin and Tonic 3E canonical audit
+on:
+  push:
+    branches: [codex/sfvfs-gin-tonic-3e-20261201]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  certify:
+    name: Pinned Gödel binding and operational audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf |
+            sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies
+        working-directory: B5Foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          lake exe cache get
+      - name: Build canonical arithmetic and integrated scheduler
+        working-directory: B5Foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > certificate-3e.log
+          LEAN_NUM_THREADS=2 lake build TuringChamber_Coupled_AllTwelve SFVFSGodelBinding 2>&1 | tee certificate-3e.log
+      - name: Audit actual Gödel binding and reject placeholders
+        working-directory: B5Foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -n -E 'error:|failed to synthesize|sorryAx|declaration uses `sorry`' certificate-3e.log; then
+            exit 1
+          fi
+          grep -F 'SFVFSCanonicalGodelBinding.genuine_godel_3d_integrated_certificate' certificate-3e.log
+          grep -F 'SFVFSCanonicalGodelBinding.genuine_godel_cannot_make_B6' certificate-3e.log
+          grep -F 'GIN AND TONIC 3D EXECUTABLE INTEGRATION COMPLETE' certificate-3e.log
+      - name: Preserve certificate log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sfvfs-gin-tonic-3e-certificate
+          path: B5Foundation/certificate-3e.log
